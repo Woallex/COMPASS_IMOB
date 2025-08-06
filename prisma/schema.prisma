@@ -6,7 +6,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -46,7 +45,7 @@ model Property {
   id          Int            @id @default(autoincrement())
   title       String
   address     Address        @relation(fields: [addressId], references: [id])
-  addressId   Int
+  addressId   Int            @unique
   price       Decimal        @db.Decimal(10, 2)
   description String
   createdAt   DateTime       @default(now())
