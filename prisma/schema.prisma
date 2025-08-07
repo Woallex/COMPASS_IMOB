@@ -22,12 +22,13 @@ enum ProposalStatus {
 model Proposal {
   id           Int            @id @default(autoincrement())
   offeredValue Decimal        @db.Decimal(10, 2)
-  message      String
+  message      String?
   status       ProposalStatus @default(PENDING)
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
   userId       Int
   propertyId   Int
+  user         User           @relation(fields: [userId], references: [id])
   property     Property       @relation(fields: [propertyId], references: [id])
 }
 
@@ -87,4 +88,6 @@ model User {
   status    UserStatus @default(ACTIVE)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+  proposals Proposal[]
 }
+
