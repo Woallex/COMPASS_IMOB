@@ -1,4 +1,4 @@
-import { Controller, Body, Param, Post, Patch, Get, Delete } from '@nestjs/common';
+import { Controller, Body, Param, Query, Post, Patch, Get, Delete, ParseIntPipe } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';  
 import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
@@ -14,22 +14,22 @@ export class UsersController {
     }
 
     @Patch(':id')
-    async updatePartialUser(@Body() data: UpdatePatchUserDto, @Param('id') id: number) {
+    async updatePartialUser(@Body() data: UpdatePatchUserDto, @Param('id', ParseIntPipe) id: number) {
         return this.usersService.updatePartialUser(id, data);
     }
 
     @Get()
-    async findAll() {
-        return this.usersService.findAll();
+    async findAll(@Query() query: any) {
+        return this.usersService.findAll(query);
     }
 
     @Get(':id')
-    async findOne(@Param('id') id: number) {
+    async findOne(@Param('id', ParseIntPipe) id: number) {
         return this.usersService.findOne(id);
     }
 
     @Delete(':id')
-    async remove(@Param('id') id: number) {
+    async remove(@Param('id', ParseIntPipe) id: number) {
         return this.usersService.remove(id);
     }
 

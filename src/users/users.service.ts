@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
+import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
 export class UsersService {
@@ -22,34 +23,104 @@ export class UsersService {
     }
 
     async updatePartialUser(id: number, data: UpdatePatchUserDto) {
+        //delete data.status;
         return this.prisma.user.update({
-            data,
             where: {
                 id
+            },
+            data,
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                status: true,
+                updatedAt: true,
             }
         });
     }
 
-    async findAll() {
-        return this.prisma.user.findMany({})
+    async findAll(query: { name?: string; email?: string; status?: string; page?: string; limit?: string } = {}) {
+        const where = {
+            ...(query.name && { name: { contains: query.name, mode: 'insensitive' } }),
+            ...(query.email && { email: { contains: query.email, mode: 'insensitive' } }),
+            ...(query.status !== undefined && { status: query.status === 'ACTIVE' }),
+        };
+
+        const select = {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            status: true,
+        };
+
+        const page = parseInt(query.page ?? '', 10) || 1;
+        const limit = parseInt(query.limit ?? '', 10) || 10;
+
+        return this.paginate(this.prisma.user, page, limit, where, select);
     }
 
     async findOne(id: number) {
         return this.prisma.user.findUnique({
             where: {
-                id
-            }
+                id,
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                status: true,
+                createdAt: true,
+                updatedAt: true,
+            },
         });
     }
 
     async remove(id: number) {
         return this.prisma.user.update({
             where: {
-                id
+                id,
             },
             data: {
-                isActive: false
+                status: 'INACTIVE'
+            },
+            select: {
+                id: true,
+                status: true,
             }
         });
+    }
+
+    private async paginate(
+        model: any,
+        page = 1,
+        limit = 10,
+        where = {},
+        select = {},
+        orderBy = { id: 'desc' },
+    ) {
+        const skip = (page - 1) * limit;
+        const take = limit;
+
+        const [data, total] = await this.prisma.$transaction([
+            model.findMany({
+                where,
+                take,
+                skip,
+                select,
+                orderBy,
+            }),
+            model.count({ where }),
+        ]);
+
+        return {
+            data,
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+        };
     }
 }
