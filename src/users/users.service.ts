@@ -2,14 +2,24 @@ import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
 import { PrismaService } from 'prisma/prisma.service';
+import { User } from '@prisma/client';
 
+type CleanUser = Omit<User, 'password' | 'updatedAt' | 'createdAt' | 'name' | 'email' | 'role'>;
+
+export type PaginatedResult<T> = {
+    data: T[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+};
 
 @Injectable()
 export class UsersService {
 
     constructor(private readonly prisma: PrismaService) { }
 
-    async createUser(data: CreateUserDto) {
+    async createUser(data: CreateUserDto): Promise<CleanUser> {
         return this.prisma.user.create({
             data,
             select: {
@@ -23,7 +33,7 @@ export class UsersService {
         });
     }
 
-    async updatePartialUser(id: number, data: UpdatePatchUserDto) {
+    async updatePartialUser(id: number, data: UpdatePatchUserDto): Promise<CleanUser> {
         //delete data.status;
         return this.prisma.user.update({
             where: {
@@ -41,7 +51,7 @@ export class UsersService {
         });
     }
 
-    async findAll(query: { name?: string; email?: string; status?: string; page?: string; limit?: string } = {}) {
+    async findAll(query: { name?: string; email?: string; status?: string; page?: string; limit?: string } = {}): Promise<PaginatedResult<User>> {
         const where = {
             ...(query.name && { name: { contains: query.name, mode: 'insensitive' } }),
             ...(query.email && { email: { contains: query.email, mode: 'insensitive' } }),
@@ -62,7 +72,7 @@ export class UsersService {
         return this.paginate(this.prisma.user, page, limit, where, select);
     }
 
-    async findOne(id: number) {
+    async findOne(id: number): Promise<CleanUser | null> {
         return this.prisma.user.findUnique({
             where: {
                 id,
@@ -79,7 +89,7 @@ export class UsersService {
         });
     }
 
-    async remove(id: number) {
+    async remove(id: number): Promise<CleanUser> {
         return this.prisma.user.update({
             where: {
                 id,
