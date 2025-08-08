@@ -89,6 +89,12 @@ export class UsersService {
         });
     }
 
+    async findByEmail(email: string): Promise<User | null> {
+        return this.prisma.user.findUnique({
+            where: { email },
+        });
+    }
+
     async remove(id: number): Promise<CleanUser> {
         return this.prisma.user.update({
             where: {
