@@ -3,8 +3,6 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import { PropertyStatus, PropertyType } from '@prisma/client';
-import { contains } from 'class-validator';
-
 @Injectable()
 export class PropertiesService {
   constructor(private readonly prisma: PrismaService) {}
@@ -118,7 +116,7 @@ export class PropertiesService {
     return property;
   }
 
-  async softDelete(id: number) {
+  async remove(id: number) {
     return this.prisma.property.update({
       where: { id },
       data: {
