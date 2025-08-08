@@ -1,6 +1,9 @@
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { PropertyType } from '../entities/property.entity';
 
+export enum PropertyType {
+  SALE = 'SALE',
+  RENT = 'RENT',
+}
 export class FilterPropertiesDto {
   @IsOptional()
   @IsEnum(PropertyType)
