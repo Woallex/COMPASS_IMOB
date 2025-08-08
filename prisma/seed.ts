@@ -4,22 +4,22 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = process.env.DEFAULT_AGENT_EMAIL;
-  const name = process.env.DEFAULT_AGENT_NAME;
-  const password = process.env.DEFAULT_AGENT_PASSWORD;
+  const email = process.env.DEFAULT_BROKER_EMAIL;
+  const name = process.env.DEFAULT_BROKER_NAME;
+  const password = process.env.DEFAULT_BROKER_PASSWORD;
 
-  const existingAgent = await prisma.user.findUnique({
+  const existingBroker = await prisma.user.findUnique({
     where: { email },
   });
 
-  if (!existingAgent) {
+  if (!existingBroker) {
     const hashedPassword = await bcrypt.hash(password, 10);
     await prisma.user.create({
       data: {
         name,
         email,
         password: hashedPassword,
-        role: 'AGENT',
+        role: 'BROKER',
         isActive: true,
       },
     });
