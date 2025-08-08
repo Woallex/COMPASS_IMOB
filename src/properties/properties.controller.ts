@@ -3,10 +3,21 @@ import { PropertiesService } from './properties.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import { FilterPropertiesDto } from './dto/filter-properties.dto';
+import { AIRecommendationService } from './ia.recomendation.service';
 
 @Controller('properties')
 export class PropertiesController {
-  constructor(private readonly propertiesService: PropertiesService) {}
+  constructor(
+    private readonly propertiesService: PropertiesService,
+    private readonly aiRecommendationService: AIRecommendationService,
+  ) {}
+
+  @Post('recomendation')
+  async recommend(@Body() body: { descripetion: string }) {
+    const properties = await this.propertiesService.findAll({} as FilterPropertiesDto);
+    return this.aiRecommendationService.recommend(properties, body.descripetion);
+  }
+
 
   @Post()
   create(@Body() createPropertyDto: CreatePropertyDto) {
