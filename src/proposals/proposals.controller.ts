@@ -3,7 +3,7 @@ import { ProposalsService } from './proposals.service';
 import { CreateProposalDto } from './dto/create-proposal.dto';
 import { UpdateProposalDto } from './dto/update-proposal.dto';
 import { AuthGuard } from '@nestjs/passport';
-import { CurrentUserDecorator } from 'src/auth/decorators/current-user.decorator';
+import { CurrentUserDecorator } from '../auth/decorators/current-user.decorator';
 import { ProposalStatus, UserRole } from '@prisma/client';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
