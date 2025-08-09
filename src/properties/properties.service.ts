@@ -3,6 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import { PropertyStatus, PropertyType } from '@prisma/client';
+
 @Injectable()
 export class PropertiesService {
   constructor(private readonly prisma: PrismaService) {}
