@@ -4,9 +4,9 @@ import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AIRecommendationService {
-  private model;
+  protected model;
 
-  constructor(private configService: ConfigService) {
+  constructor(protected configService: ConfigService) {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY');
     if (!apiKey){
         throw new Error('GEMINI_API_KEY não está definida nas variáveis de ambiente')
