@@ -13,7 +13,10 @@ export class AuthService {
 
   async validateUser (email: string, password: string): Promise<any> {
     const user = await this.usersService.findByEmail(email);
-    if (user && await bcrypt.compare(password, user.password)) {
+    if (!user) {
+      return null;
+    }
+    if (password === user.password) {
       const { password, ...result } = user;
       return result;
     }

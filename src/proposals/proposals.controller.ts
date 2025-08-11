@@ -49,9 +49,8 @@ export class ProposalsController {
     return this.proposalsService.approveOrReject(+id, 'reject');
   }
 
-  /*@Delete(':id')
+  @Delete(':id')
   @Roles(UserRole.USER)
-  remove(@Param('id') id: string) {; 
+  remove(@Param('id') id: string) { 
   }
-}*/
 }
