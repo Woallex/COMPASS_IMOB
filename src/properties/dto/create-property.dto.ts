@@ -1,8 +1,9 @@
-import { PropertyType } from '@prisma/client';
+import { PropertyStatus, PropertyType } from '@prisma/client';
 import {
   IsEnum,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -44,4 +45,8 @@ export class CreatePropertyDto {
   @ValidateNested()
   @Type(() => AddressDto)
   address: AddressDto;
+
+  @IsEnum(PropertyStatus)
+  @IsOptional()
+  status?: PropertyStatus;
 }

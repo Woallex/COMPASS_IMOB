@@ -4,6 +4,7 @@ import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import { FilterPropertiesDto } from './dto/filter-properties.dto';
 import { AIRecommendationService } from './ia.recomendation.service';
+import { PropertyStatus } from '@prisma/client';
 
 @Controller('properties')
 export class PropertiesController {
@@ -14,7 +15,7 @@ export class PropertiesController {
 
   @Post('recomendation')
   async recommend(@Body() body: { descripetion: string }) {
-    const properties = await this.propertiesService.findAll({} as FilterPropertiesDto);
+  const properties = await this.propertiesService.findAll({ status: PropertyStatus.ACTIVE });
     return this.aiRecommendationService.recommend(properties, body.descripetion);
   }
 
@@ -40,7 +41,11 @@ export class PropertiesController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number) {
-    return this.propertiesService.remove(id);
+  async remove(@Param('id') id: number) {
+    const update = await this.propertiesService.remove(id);
+    return{
+      message: 'Imóvel exluido com sucesso',
+      property: update,
+    };
   }
 }
