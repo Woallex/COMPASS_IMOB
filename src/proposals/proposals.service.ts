@@ -108,12 +108,18 @@ export class ProposalsService {
   //Rules: Only the user who created the proposal can delete it
   async remove(id: number, userId: number): Promise<Proposal> {
     const proposal = await this.prisma.proposal.findUnique({ where: { id } });
+
     if (!proposal || proposal.userId !== userId) {
-      throw new NotFoundException('Proposal not found or access denied.');
+      throw new ForbiddenException('You can only delete your own proposals.');
     }
+
     if (proposal.status !== ProposalStatus.PENDING) {
       throw new BadRequestException('Proposal can only be deleted if its status is "pending".');
     }
-    return this.prisma.proposal.delete({ where: { id } });
+
+    return this.prisma.proposal.update({
+      where: { id },
+      data: { status: ProposalStatus.INACTIVE },
+    });
   }
 }

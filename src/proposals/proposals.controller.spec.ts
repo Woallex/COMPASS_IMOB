@@ -15,6 +15,7 @@ describe('ProposalsController', () => {
     findOne: jest.fn(),
     update: jest.fn(),
     approveOrReject: jest.fn(),
+    remove: jest.fn(),
   };
 
   const mockUser = { id: 1, role: UserRole.USER };
@@ -95,5 +96,13 @@ describe('ProposalsController', () => {
     expect(service.approveOrReject).toHaveBeenCalledWith(1, 'reject');
   });
 
+  it('should remove a proposal (USER)', async () => {
+    const removed = { id: 1, status: 'INACTIVE' };
+    mockProposalsService.remove.mockResolvedValue(removed);
+
+    expect(await controller.remove('1', mockUser)).toEqual(removed);
+    expect(service.remove).toHaveBeenCalledWith(1, mockUser.id);
+  
+  });
 
 });

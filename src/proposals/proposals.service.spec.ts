@@ -2,28 +2,28 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ProposalsService } from './proposals.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ProposalStatus, PropertyStatus, UserRole } from '@prisma/client';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 describe('ProposalsService', () => {
   let service: ProposalsService;
   let prisma: PrismaService;
 
   const mockPrisma = {
-    proposal:{
+    proposal: {
       create: jest.fn(),
       findMany: jest.fn(),
       findUnique: jest.fn(),
       update: jest.fn(),
-      updateMany:jest.fn(),
+      updateMany: jest.fn(),
     },
-    property:{
+    property: {
       findUnique: jest.fn(),
       update: jest.fn(),
     },
     $transaction: jest.fn().mockImplementation((cb) => cb(mockPrisma)),
   };
 
-   beforeEach(async () => {
+  beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ProposalsService,
@@ -51,7 +51,7 @@ describe('ProposalsService', () => {
       const result = await service.create(10, {
         propertyId: 1,
         offeredValue: 100000,
-        message: 'Teste',
+        message: 'Test message',
       });
 
       expect(result).toEqual(expectedProposal);
@@ -69,133 +69,164 @@ describe('ProposalsService', () => {
   });
 
   describe('findAll', () => {
-  it('should return all proposals for BROKER', async () => {
-    const proposals = [{ id: 1 }, { id: 2 }];
-    mockPrisma.proposal.findMany.mockResolvedValue(proposals);
+    it('should return all proposals for BROKER', async () => {
+      const proposals = [{ id: 1 }, { id: 2 }];
+      mockPrisma.proposal.findMany.mockResolvedValue(proposals);
 
-    const result = await service.findAll(UserRole.BROKER, 1, {});
-    expect(result).toEqual(proposals);
-    expect(mockPrisma.proposal.findMany).toHaveBeenCalledWith({
-      where: {},
-      include: { property: true },
+      const result = await service.findAll(UserRole.BROKER, 1, {});
+      expect(result).toEqual(proposals);
+      expect(mockPrisma.proposal.findMany).toHaveBeenCalledWith({
+        where: {},
+        include: { property: true },
+      });
+    });
+
+    it('should return user proposals if role is USER', async () => {
+      const proposals = [{ id: 1 }];
+      mockPrisma.proposal.findMany.mockResolvedValue(proposals);
+
+      const result = await service.findAll(UserRole.USER, 42, {});
+      expect(result).toEqual(proposals);
+      expect(mockPrisma.proposal.findMany).toHaveBeenCalledWith({
+        where: { userId: 42 },
+        include: { property: true },
+      });
     });
   });
-
-  it('should return user proposals if role is USER', async () => {
-    const proposals = [{ id: 1 }];
-    mockPrisma.proposal.findMany.mockResolvedValue(proposals);
-
-    const result = await service.findAll(UserRole.USER, 42, {});
-    expect(result).toEqual(proposals);
-    expect(mockPrisma.proposal.findMany).toHaveBeenCalledWith({
-      where: { userId: 42 },
-      include: { property: true },
-    });
-  });
-});
 
   describe('findOne', () => {
-  it('should return a proposal if user is broker', async () => {
-    const proposal = { id: 1, userId: 123 };
-    mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+    it('should return a proposal if user is broker', async () => {
+      const proposal = { id: 1, userId: 123 };
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
 
-    const result = await service.findOne(1, UserRole.BROKER, 123);
-    expect(result).toEqual(proposal);
+      const result = await service.findOne(1, UserRole.BROKER, 123);
+      expect(result).toEqual(proposal);
+    });
+
+    it('should return proposal if user is owner', async () => {
+      const proposal = { id: 1, userId: 123 };
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+
+      const result = await service.findOne(1, UserRole.USER, 123);
+      expect(result).toEqual(proposal);
+    });
+
+    it('should throw NotFoundException if proposal not found', async () => {
+      mockPrisma.proposal.findUnique.mockResolvedValue(null);
+
+      await expect(service.findOne(1, UserRole.USER, 123)).rejects.toThrow(NotFoundException);
+    });
+
+    it('should throw ForbiddenException if user is not owner', async () => {
+      const proposal = { id: 1, userId: 999 };
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+
+      await expect(service.findOne(1, UserRole.USER, 123)).rejects.toThrow('Access to this proposal is restricted.');
+    });
   });
-
-  it('should return proposal if user is owner', async () => {
-    const proposal = { id: 1, userId: 123 };
-    mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
-
-    const result = await service.findOne(1, UserRole.USER, 123);
-    expect(result).toEqual(proposal);
-  });
-
-  it('should throw NotFoundException if proposal not found', async () => {
-    mockPrisma.proposal.findUnique.mockResolvedValue(null);
-
-    await expect(service.findOne(1, UserRole.USER, 123)).rejects.toThrow(NotFoundException);
-  });
-
-  it('should throw ForbiddenException if user is not owner', async () => {
-    const proposal = { id: 1, userId: 999 };
-    mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
-
-    await expect(service.findOne(1, UserRole.USER, 123)).rejects.toThrow('Access to this proposal is restricted.');
-  });
-});
 
   describe('update', () => {
-  it('should update proposal if it belongs to user and is pending', async () => {
-    const proposal = { id: 1, userId: 123, status: ProposalStatus.PENDING };
-    const updated = { ...proposal, offeredValue: 200000 };
-    mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
-    mockPrisma.proposal.update.mockResolvedValue(updated);
+    it('should update proposal if it belongs to user and is pending', async () => {
+      const proposal = { id: 1, userId: 123, status: ProposalStatus.PENDING };
+      const updated = { ...proposal, offeredValue: 200000 };
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+      mockPrisma.proposal.update.mockResolvedValue(updated);
 
-    const result = await service.update(1, 123, { offeredValue: 200000 });
-    expect(result).toEqual(updated);
+      const result = await service.update(1, 123, { offeredValue: 200000 });
+      expect(result).toEqual(updated);
+    });
+
+    it('should throw NotFoundException if proposal not found or access denied', async () => {
+      mockPrisma.proposal.findUnique.mockResolvedValue(null);
+
+      await expect(service.update(1, 123, { offeredValue: 200000 })).rejects.toThrow(NotFoundException);
+    });
+
+    it('should throw BadRequestException if status is not pending', async () => {
+      const proposal = { id: 1, userId: 123, status: ProposalStatus.ACCEPTED };
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+
+      await expect(service.update(1, 123, { offeredValue: 200000 })).rejects.toThrow('Proposal can only be edited if its status is "pending".');
+    });
   });
-
-  it('should throw NotFoundException if proposal not found or access denied', async () => {
-    mockPrisma.proposal.findUnique.mockResolvedValue(null);
-
-    await expect(service.update(1, 123, { offeredValue: 200000 })).rejects.toThrow(NotFoundException);
-  });
-
-  it('should throw BadRequestException if status is not pending', async () => {
-    const proposal = { id: 1, userId: 123, status: ProposalStatus.ACCEPTED };
-    mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
-
-    await expect(service.update(1, 123, { offeredValue: 200000 })).rejects.toThrow('Proposal can only be edited if its status is "pending".');
-  });
-});
 
   describe('approveOrReject', () => {
-  it('should approve a proposal and update property + other proposals', async () => {
-    const proposal = {
-      id: 1,
-      userId: 123,
-      status: ProposalStatus.PENDING,
-      propertyId: 1,
-      property: { id: 1 },
-    };
-    const approvedProposal = { ...proposal, status: ProposalStatus.ACCEPTED };
+    it('should approve a proposal and update property + other proposals', async () => {
+      const proposal = {
+        id: 1,
+        userId: 123,
+        status: ProposalStatus.PENDING,
+        propertyId: 1,
+        property: { id: 1 },
+      };
+      const approvedProposal = { ...proposal, status: ProposalStatus.ACCEPTED };
 
-    mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
-    mockPrisma.proposal.update.mockResolvedValue(approvedProposal);
-    mockPrisma.property.update.mockResolvedValue({});
-    mockPrisma.proposal.updateMany.mockResolvedValue({});
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+      mockPrisma.proposal.update.mockResolvedValue(approvedProposal);
+      mockPrisma.property.update.mockResolvedValue({});
+      mockPrisma.proposal.updateMany.mockResolvedValue({});
 
-    const result = await service.approveOrReject(1, 'approve');
-    expect(result).toEqual(approvedProposal);
-    expect(mockPrisma.property.update).toHaveBeenCalled();
-    expect(mockPrisma.proposal.updateMany).toHaveBeenCalled();
+      const result = await service.approveOrReject(1, 'approve');
+      expect(result).toEqual(approvedProposal);
+      expect(mockPrisma.property.update).toHaveBeenCalled();
+      expect(mockPrisma.proposal.updateMany).toHaveBeenCalled();
+    });
+
+    it('should reject a proposal without changing property', async () => {
+      const proposal = {
+        id: 1,
+        userId: 123,
+        status: ProposalStatus.PENDING,
+        propertyId: 1,
+        property: { id: 1 },
+      };
+      const rejectedProposal = { ...proposal, status: ProposalStatus.REJECTED };
+
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+      mockPrisma.proposal.update.mockResolvedValue(rejectedProposal);
+
+      const result = await service.approveOrReject(1, 'reject');
+      expect(result).toEqual(rejectedProposal);
+      expect(mockPrisma.property.update).not.toHaveBeenCalled();
+    });
+
+    it('should throw BadRequestException if status is not pending', async () => {
+      const proposal = { id: 1, status: ProposalStatus.REJECTED };
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+
+      await expect(service.approveOrReject(1, 'approve')).rejects.toThrow(BadRequestException);
+    });
   });
 
-  it('should reject a proposal without changing property', async () => {
-    const proposal = {
-      id: 1,
-      userId: 123,
-      status: ProposalStatus.PENDING,
-      propertyId: 1,
-      property: { id: 1 },
-    };
-    const rejectedProposal = { ...proposal, status: ProposalStatus.REJECTED };
+  describe('remove', () => {
+    it('should soft-delete a proposal if it belongs to the user and is pending', async () => {
+      const proposal = { id: 1, userId: 123, status: ProposalStatus.PENDING };
+      const softDeletedProposal = { ...proposal, status: ProposalStatus.INACTIVE };
 
-    mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
-    mockPrisma.proposal.update.mockResolvedValue(rejectedProposal);
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+      mockPrisma.proposal.update.mockResolvedValue(softDeletedProposal);
 
-    const result = await service.approveOrReject(1, 'reject');
-    expect(result).toEqual(rejectedProposal);
-    expect(mockPrisma.property.update).not.toHaveBeenCalled();
+      const result = await service.remove(1, 123);
+      expect(result).toEqual(softDeletedProposal);
+      expect(mockPrisma.proposal.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { status: ProposalStatus.INACTIVE },
+      });
+    });
+
+    it('should throw ForbiddenException if the user is not the owner', async () => {
+      const proposal = { id: 1, userId: 999, status: ProposalStatus.PENDING };
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+
+      await expect(service.remove(1, 123)).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should throw BadRequestException if the proposal status is not pending', async () => {
+      const proposal = { id: 1, userId: 123, status: ProposalStatus.ACCEPTED };
+      mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
+
+      await expect(service.remove(1, 123)).rejects.toThrow(BadRequestException);
+    });
   });
-
-  it('should throw BadRequestException if status is not pending', async () => {
-    const proposal = { id: 1, status: ProposalStatus.REJECTED };
-    mockPrisma.proposal.findUnique.mockResolvedValue(proposal);
-
-    await expect(service.approveOrReject(1, 'approve')).rejects.toThrow(BadRequestException);
-  });
-});
-
+  
 });
