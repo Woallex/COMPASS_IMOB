@@ -6,6 +6,7 @@ import { ProposalsModule } from './proposals/proposals.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PropertiesModule } from './properties/properties.module';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Module({
 imports: [
@@ -18,6 +19,6 @@ imports: [
     PropertiesModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, PrismaService],
 })
 export class AppModule {}
