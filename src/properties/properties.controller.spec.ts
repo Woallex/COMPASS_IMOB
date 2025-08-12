@@ -49,7 +49,7 @@ describe('PropertiesController', () => {
 
       const result = await controller.recommend({ descripetion: description });
 
-      expect(propertiesService.findAll).toHaveBeenCalledWith({});
+      expect(propertiesService.findAll).toHaveBeenCalledWith({ status: PropertyStatus.ACTIVE });
       expect(aiRecommendationService.recommend).toHaveBeenCalledWith(properties, description);
       expect(result).toEqual(['recommended_property']);
     });
@@ -139,7 +139,10 @@ describe('PropertiesController', () => {
       const result = await controller.remove(1);
 
       expect(propertiesService.remove).toHaveBeenCalledWith(1);
-      expect(result).toEqual(removed);
+      expect(result).toEqual({
+        message: 'Imóvel exluido com sucesso',
+        property: removed,
+      });
     });
   });
 

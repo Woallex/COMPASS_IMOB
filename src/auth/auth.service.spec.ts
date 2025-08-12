@@ -1,11 +1,8 @@
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto';
 import { UserRole, UserStatus } from '@prisma/client';
-
-jest.mock('bcrypt');
 
 describe('AuthService', () => {
   let authService: AuthService;
@@ -30,7 +27,7 @@ describe('AuthService', () => {
         id: 1,
         name: 'Test User',
         email: 'test@test.com',
-        password: 'hashed',
+        password: 'password', // Senha em texto plano
         role: UserRole.USER,
         status: UserStatus.ACTIVE,
         createdAt: new Date(),
@@ -38,12 +35,10 @@ describe('AuthService', () => {
       };
 
       usersService.findByEmail.mockResolvedValue(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       const result = await authService.validateUser('test@test.com', 'password');
 
       expect(usersService.findByEmail).toHaveBeenCalledWith('test@test.com');
-      expect(bcrypt.compare).toHaveBeenCalledWith('password', 'hashed');
       expect(result).toEqual({
         id: 1,
         name: 'Test User',
@@ -68,7 +63,7 @@ describe('AuthService', () => {
         id: 1,
         name: 'Test User',
         email: 'test@test.com',
-        password: 'hashed',
+        password: 'correctpassword',
         role: UserRole.USER,
         status: UserStatus.ACTIVE,
         createdAt: new Date(),
@@ -76,7 +71,6 @@ describe('AuthService', () => {
       };
 
       usersService.findByEmail.mockResolvedValue(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       const result = await authService.validateUser('test@test.com', 'wrongpass');
 

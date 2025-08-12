@@ -1,3 +1,5 @@
+import { PropertyStatus } from '@prisma/client';
+import { Type } from 'class-transformer';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export enum PropertyType {
@@ -18,14 +20,20 @@ export class FilterPropertiesDto {
   state?: string;
 
   @IsOptional()
+  @Type(()=> Number)
   @IsNumber()
   minPrice?: number;
 
   @IsOptional()
+  @Type(()=> Number)
   @IsNumber()
   maxPrice?: number;
 
   @IsOptional()
   @IsString()
   isActive?: 'true' | 'false';
+
+  @IsOptional()
+  @IsEnum(PropertyStatus)
+  status?: PropertyStatus;
 }
