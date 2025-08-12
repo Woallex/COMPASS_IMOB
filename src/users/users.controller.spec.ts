@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
 import { UserRole } from '@prisma/client';
@@ -17,6 +18,10 @@ describe('UsersController', () => {
     remove: jest.fn(),
   };
 
+  const mockPrismaService = {
+    $queryRaw: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
@@ -24,6 +29,10 @@ describe('UsersController', () => {
         {
           provide: UsersService,
           useValue: mockUsersService,
+        },
+        {
+          provide: PrismaService,
+          useValue: mockPrismaService,
         },
       ],
     }).compile();
@@ -52,6 +61,7 @@ describe('UsersController', () => {
         role: dto.role,
         status: 'ACTIVE',
         createdAt: new Date(),
+        updatedAt: new Date(),
       };
 
       mockUsersService.createUser!.mockResolvedValue(createdUser);
@@ -69,8 +79,10 @@ describe('UsersController', () => {
       const updatedUser = {
         id: 1,
         name: 'Updated Name',
+        email: 'john@test.com',
         role: UserRole.USER,
         status: 'ACTIVE',
+        createdAt: new Date(),
         updatedAt: new Date(),
       };
 
@@ -126,7 +138,15 @@ describe('UsersController', () => {
 
   describe('remove', () => {
     it('should call service.remove with id and return the updated user status', async () => {
-      const removedUser = { id: 1, status: 'INACTIVE' };
+      const removedUser = { 
+        id: 1, 
+        name: 'John',
+        email: 'john@test.com',
+        role: UserRole.USER,
+        status: 'INACTIVE',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
 
       mockUsersService.remove!.mockResolvedValue(removedUser);
 
