@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { User } from '@prisma/client';
 
-type CleanUser = Omit<User, 'password' | 'updatedAt' | 'createdAt' | 'name' | 'email' | 'role'>;
+type CleanUser = Omit<User, 'password'>;
 
 export type PaginatedResult<T> = {
     data: T[];
@@ -16,21 +16,32 @@ export type PaginatedResult<T> = {
 
 @Injectable()
 export class UsersService {
+    private readonly logger = new Logger(UsersService.name);
 
     constructor(private readonly prisma: PrismaService) { }
 
     async createUser(data: CreateUserDto): Promise<CleanUser> {
-        return this.prisma.user.create({
-            data,
-            select: {
-                id: true,
-                name: true,
-                email: true,
-                role: true,
-                status: true,
-                createdAt: true,
-            }
-        });
+        this.logger.log(`Creating user with data: ${JSON.stringify(data)}`);
+        try {
+            const user = await this.prisma.user.create({
+                data,
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    role: true,
+                    status: true,
+                    createdAt: true,
+                    updatedAt: true,
+                }
+            });
+            this.logger.log(`User created successfully: ${JSON.stringify(user)}`);
+            return user;
+        } catch (error) {
+            this.logger.error(`Error creating user: ${error.message}`);
+            this.logger.error(`Error stack: ${error.stack}`);
+            throw error;
+        }
     }
 
     async updatePartialUser(id: number, data: UpdatePatchUserDto): Promise<CleanUser> {
@@ -46,6 +57,7 @@ export class UsersService {
                 email: true,
                 role: true,
                 status: true,
+                createdAt: true,
                 updatedAt: true,
             }
         });
@@ -73,7 +85,8 @@ export class UsersService {
     }
 
     async findOne(id: number): Promise<CleanUser | null> {
-        return this.prisma.user.findUnique({
+        this.logger.log(`Finding user with id: ${id}`);
+        const user = await this.prisma.user.findUnique({
             where: {
                 id,
             },
@@ -87,6 +100,8 @@ export class UsersService {
                 updatedAt: true,
             },
         });
+        this.logger.log(`User found: ${JSON.stringify(user)}`);
+        return user;
     }
 
     async findByEmail(email: string): Promise<User | null> {
@@ -105,7 +120,12 @@ export class UsersService {
             },
             select: {
                 id: true,
+                name: true,
+                email: true,
+                role: true,
                 status: true,
+                createdAt: true,
+                updatedAt: true,
             }
         });
     }
