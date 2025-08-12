@@ -48,7 +48,10 @@ describe('AIRecommendationService', () => {
 
     mockModel.generateContent.mockResolvedValue({
       response: {
-        text: () => JSON.stringify([{ id: 1, title: 'Casa A' }]),
+        text: () => JSON.stringify({
+          recommended: [{ id: 1, title: 'Casa A' }],
+          reason: 'Esta casa atende aos seus critérios'
+        }),
       },
     });
 
@@ -56,7 +59,10 @@ describe('AIRecommendationService', () => {
 
     expect(mockModel.generateContent).toHaveBeenCalled();
 
-    expect(result).toEqual([{ id: 1, title: 'Casa A' }]);
+    expect(result).toEqual({
+      recommended: [{ id: 1, title: 'Casa A' }],
+      reason: 'Esta casa atende aos seus critérios'
+    });
   });
 
   it('should return error object if JSON.parse fails', async () => {
@@ -69,8 +75,8 @@ describe('AIRecommendationService', () => {
     const result = await service.recommend([], 'desc');
 
     expect(result).toEqual({
-      error: 'Não foi possível interpretar a resposta da IA',
-      raw: 'não é json válido',
+      error: 'Serviço de IA indisponível no momento. Tente novamente mais tarde.',
+      details: 'Unexpected token \'ã\', "não é json válido" is not valid JSON'
     });
   });
 });

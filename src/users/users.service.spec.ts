@@ -51,6 +51,7 @@ describe('UsersService', () => {
         role: 'USER',
         status: 'ACTIVE',
         createdAt: new Date(),
+        updatedAt: new Date(),
       };
 
       mockPrisma.user.create.mockResolvedValue(createdUser);
@@ -65,6 +66,7 @@ describe('UsersService', () => {
           role: true,
           status: true,
           createdAt: true,
+          updatedAt: true,
         },
       });
       expect(result).toEqual(createdUser);
@@ -79,6 +81,7 @@ describe('UsersService', () => {
         email: 'new@test.com',
         role: 'USER',
         status: 'ACTIVE',
+        createdAt: new Date(),
         updatedAt: new Date(),
       };
 
@@ -94,6 +97,7 @@ describe('UsersService', () => {
           email: true,
           role: true,
           status: true,
+          createdAt: true,
           updatedAt: true,
         },
       });
@@ -160,7 +164,15 @@ describe('UsersService', () => {
 
   describe('remove', () => {
     it('should set user status to INACTIVE', async () => {
-      const updatedUser = { id: 1, status: 'INACTIVE' };
+      const updatedUser = { 
+        id: 1, 
+        name: 'John',
+        email: 'john@test.com',
+        role: 'USER',
+        status: 'INACTIVE',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
 
       mockPrisma.user.update.mockResolvedValue(updatedUser);
 
@@ -168,7 +180,15 @@ describe('UsersService', () => {
       expect(mockPrisma.user.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { status: 'INACTIVE' },
-        select: { id: true, status: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+        },
       });
       expect(result).toEqual(updatedUser);
     });

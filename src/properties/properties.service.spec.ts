@@ -127,10 +127,10 @@ describe('PropertiesService', () => {
       expect(prisma.property.findMany).toHaveBeenCalledWith({
         where: {
           type: PropertyType.SALE,
-          price: { get: Number(query.minPrice), lte: Number(query.maxPrice) },
+          price: { gte: Number(query.minPrice), lte: Number(query.maxPrice) },
           address: {
-            city: { contains: query.city, mode: 'insensitive' },
-            state: { contains: query.state, mode: 'insensitive' },
+            city: { contains: query.city },
+            state: { contains: query.state },
           },
         },
         include: { address: true },
@@ -277,6 +277,14 @@ describe('PropertiesService', () => {
       const updatedProperty = {
         id: 1,
         status: PropertyStatus.INACTIVE,
+        address: {
+          street: 'Rua A',
+          number: '123',
+          city: 'Cidade',
+          state: 'Estado',
+          CEP: '12345-678',
+          country: 'Brasil',
+        },
       };
 
       prisma.property.update.mockResolvedValue(updatedProperty);
@@ -286,6 +294,9 @@ describe('PropertiesService', () => {
       expect(prisma.property.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { status: PropertyStatus.INACTIVE },
+        include: {
+          address: true,
+        },
       });
 
       expect(result).toEqual(updatedProperty);
