@@ -28,26 +28,32 @@ export class AIRecommendationService {
     Retorne a resposta em JSON com a seguinte estrutura:
     {
       "recommended": [ ...imóveis... ],
-      "reason": "Explicação do porquê esses imóveis foram escolhidos, se não houver nenhum imível com as caracteristas informadas avise que não foi encontrado com mensagem amigável."
+      "reason": "Explicação do porquê esses imóveis foram escolhidos, se não houver nenhum imóvel com as características informadas, avise que não foi encontrado com mensagem amigável."
     }
 
     Lista de imóveis:
     ${JSON.stringify(properties)}
   `;
 
-  const result = await this.model.generateContent(prompt);
-  let text = result.response.text();
-
-  text = text.replace(/```json\n|\n```/g, '');
-
   try {
+    const result = await this.model.generateContent(prompt);
+    let text = result.response.text();
+
+    // Limpa delimitadores de código, se existirem
+    text = text.replace(/```json\n|\n```/g, '');
+
     const parsed = JSON.parse(text);
     return {
       recommended: parsed.recommended ?? [],
       reason: parsed.reason ?? 'A IA não forneceu uma explicação.'
     };
-  } catch {
-    return { error: 'Não foi possível interpretar a resposta da IA', raw: text };
+  } catch (error) {
+    console.error('Erro ao consultar a IA:', error);
+
+    return {
+      error: 'Serviço de IA indisponível no momento. Tente novamente mais tarde.',
+      details: error.message
+    };
   }
 }
 
