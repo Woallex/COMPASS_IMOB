@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma, PropertyStatus, PropertyType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
-import { PropertyStatus, PropertyType } from '@prisma/client';
 
 @Injectable()
 export class PropertiesService {
@@ -35,7 +35,7 @@ export class PropertiesService {
     return property;
   }
 
-  async findAll(query: any){
+async findAll(query: any){
 
     const page = Number(query.page) || 1;
     const limit = Number(query.limit) || 10;
@@ -47,21 +47,21 @@ export class PropertiesService {
     }
 
     if (query.status){
-      filters.status = query.type as PropertyType;
+      filters.status = query.status as PropertyType;
     }
 
     if (query.minPrice || query.maxPrice){
       filters.price = {};
-      if(query.minPrice){filters.price.get = Number(query.minPrice)}
+      if(query.minPrice){filters.price.gte = Number(query.minPrice)}
       if(query.maxPrice){filters.price.lte = Number(query.maxPrice)}
     }
 
     const addressFilter: any = {};
     if (query.city) {
-      addressFilter.city = { contains: query.city, mode: 'insensitive' }
+      addressFilter.city = { contains: query.city }
     }
     if (query.state) {
-      addressFilter.state = { contains: query.state, mode: 'insensitive' }
+      addressFilter.state = { contains: query.state }
     }
 
     const properties = await this.prisma.property.findMany({
@@ -78,8 +78,6 @@ export class PropertiesService {
 
     return properties;
   }
-     
-  
 
   async findOne(id: number) {
     const property = await this.prisma.property.findUnique({
@@ -123,6 +121,9 @@ export class PropertiesService {
       data: {
         status: PropertyStatus.INACTIVE,
       },
+      include: {
+        address: true,
+      }
     });
   }
 }
