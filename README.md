@@ -1,98 +1,130 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Compass Imob API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## About the Project
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**Compass Imob** is a robust REST API for an internal real estate management system. It's designed to be used by brokers and users to register, manage, and negotiate properties for sale or rent. The API includes authentication, authorization, and complete business logic for all required modules.
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+-   **Authentication**: Secure JWT-based authentication (login with email and password).
+-   **User Management**: Full CRUD for Users and Brokers with status control.
+-   **Property Management**: Full CRUD for Properties.
+-   **Proposal System**: Create, list, update, approve, and reject proposals with specific business rules.
+-   **AI-Powered Search**: Feature to get property recommendations based on user prompts.
+-   **Database Seeding**: Automatic script to populate the database with a default broker.
+-   **API Documentation**: Interactive documentation available via Swagger.
+-   **Unit & E2E Testing**: Quality assurance with Jest and Supertest.
 
-## Project setup
+## Tech Stack
+
+This project was built with the following technologies:
+
+-   **[NestJS](https://nestjs.com/)**: A progressive Node.js framework.
+-   **[TypeScript](https://www.typescriptlang.org/)**: A statically typed superset of JavaScript.
+-   **[Prisma](https://www.prisma.io/)**: Next-generation ORM for Node.js and TypeScript.
+-   **[MySQL](https://www.mysql.com/)**: The relational database for this project.
+-   **[Jest](https://jestjs.io/)**: JavaScript Testing Framework.
+-   **[Swagger](https://swagger.io/)**: API documentation.
+
+## Getting Started
+
+Follow the instructions below to set up and run the project from scratch.
+
+### Prerequisites
+
+-   [Node.js](https://nodejs.org/) (v18.x or higher)
+-   [NPM](https://www.npmjs.com/)
+-   A running instance of MySQL and a client tool like [MySQL Workbench](https://www.mysql.com/products/workbench/) or [DBeaver](https://dbeaver.io/).
+
+### Installation & Setup
+
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/Woallex/ANMAR25_D02_COMPASSIMOB.git ANMAR25_D02_COMPASSIMOB
+    cd ANMAR25_D02_COMPASSIMOB
+    ```
+
+2.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
+
+3.  **Set up environment variables:**
+    -   Copy the example environment file:
+        ```bash
+        cp .env.example .env
+        ```
+    -   Open the `.env` file and fill in your secrets. The structure should be as follows:
+
+        ```env
+        # Database Connection
+        # Use your USER and PASSWORD of your MYSQL client
+        DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/compass_imob?schema=public"
+
+        # JWT Authentication
+        JWT_SECRET=your_jwt_secret
+
+        # AI Service (Google Gemini)
+        GEMINI_API_KEY=gemini_key
+
+        # Default Broker for Seeding
+        DEFAULT_BROKER_NAME=BROKER
+        DEFAULT_BROKER_EMAIL=BROKER@example.com
+        DEFAULT_BROKER_PASSWORD=your_password
+        ```
+
+4.  **Create the Database:**
+    -   Before running the migrations, ensure the database you named in the `DATABASE_URL` (`compass_imob`) exists. In your MySQL client, run:
+        ```sql
+        CREATE DATABASE compass_imob;
+        ```
+
+5.  **Run database migrations:**
+    -   This command will connect to your database and build all the tables.
+        ```bash
+        npx prisma migrate dev
+        ```
+
+6.  **Seed the database:**
+    -   This command will execute the seed script to create the default broker.
+        ```bash
+        npx prisma db seed
+        ```
+
+### Running the Application
 
 ```bash
-$ npm install
+# Development mode (with hot-reload)
+npm run start:dev
 ```
 
-## Compile and run the project
+The application will be running at `http://localhost:3000`.
+
+## Running Tests
+
+To ensure the quality of the API, run the following commands:
 
 ```bash
-# development
-$ npm run start
+# Run unit tests
+npm run test
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+# Run e2e (end-to-end) tests
+npm run test:e2e
 ```
 
-## Run tests
+## API Documentation
 
-```bash
-# unit tests
-$ npm run test
+The API documentation was generated with Swagger and is available at:
 
-# e2e tests
-$ npm run test:e2e
+**`http://localhost:3000/api`**
 
-# test coverage
-$ npm run test:cov
-```
+When you access this route, you will find an interactive UI to view and test all available endpoints.
 
-## Deployment
+## Team
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+-   Pedro William
+-   Alex Pereira
+-   Caio Kirst
+-   Ana Clara
+-   Hugo Costa
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
