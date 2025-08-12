@@ -2,11 +2,25 @@ import { Controller, Body, Param, Query, Post, Patch, Get, Delete, ParseIntPipe 
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';  
 import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
+import { PrismaService } from '../../prisma/prisma.service';
 
 @Controller('users')
 export class UsersController {
 
-    constructor(private readonly usersService: UsersService) {}
+    constructor(
+        private readonly usersService: UsersService,
+        private readonly prisma: PrismaService
+    ) {}
+
+    @Get('test-db')
+    async testDb() {
+        try {
+            await this.prisma.$queryRaw`SELECT 1`;
+            return { message: 'Database connection working' };
+        } catch (error) {
+            return { message: 'Database connection failed', error: error.message };
+        }
+    }
 
     @Post()
     async createUser(@Body() data: CreateUserDto) {
